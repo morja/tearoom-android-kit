@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""
+Paints the picture behind the Watercolour look (ADR-0009, from Paperboat's ADR-0023) into the module's
+resources. Each channel holds how far one colour of the wash reaches; the apps tint it from the hue
+(Looks.washMatrix), so one picture serves every colour. It is the same paint as in Paperboat's mock
+DM-4: soft patches with an uneven edge. Apps with a Swift side keep a copy of the picture there and
+test that it is byte for byte this one (Paperboat: mac/Sources/PaperboatApp and ios/Shared).
+"""
+import math
+import random
+import struct
+import zlib
+from pathlib import Path
+
+WIDTH, HEIGHT = 360, 640
+ROOT = Path(__file__).resolve().parent
+TARGETS = [ROOT / 'src/main/res/drawable-nodpi/looks_wash.png']
+
+# Patches: colour channel, centre and half sizes in pixels.
+PATCHES = [
+    (0, 90, 150, 165, 150),
+    (1, 270, 355, 150, 165),
+    (2, 130, 600, 160, 125),
+    (2, 265, 30, 95, 80),
+]
+
+
+def smooth(t):
+    return t * t * (3 - 2 * t)
+
+
+class Noise:
+    """Smooth random values over a grid, in several sizes laid over each other."""
+
+    def __init__(self, seed):
+        random.seed(seed)
+        self.values = [random.random() for _ in range(256 * 256)]
+
+    def at(self, x, y):
+        cx, cy = math.floor(x), math.floor(y)
+        fx, fy = smooth(x - cx), smooth(y - cy)
+
+        def value(i, j):
+            return self.values[(i & 255) + (j & 255) * 256]
+
+        top = value(cx, cy) * (1 - fx) + value(cx + 1, cy) * fx
+        bottom = value(cx, cy + 1) * (1 - fx) + value(cx + 1, cy + 1) * fx
+        return top * (1 - fy) + bottom * fy
+
+    def layered(self, x, y):
+        total, size, weight = 0.0, 0.011, 0.5
+        for octave in range(4):
+            total += self.at(x * size + octave * 17, y * size + octave * 31) * weight
+            size *= 2
+            weight /= 2
+        return total
+
+
+def blur(values, radius):
+    """Three box blurs in both directions come close to a Gaussian one."""
+    for _ in range(3):
+        rows = []
+        for y in range(HEIGHT):
+            row = values[y]
+            total = sum(row[0] for _ in range(radius + 1)) + sum(row[min(i, WIDTH - 1)] for i in range(1, radius + 1))
+            out = []
+            for x in range(WIDTH):
+                out.append(total / (2 * radius + 1))
+                total += row[min(x + radius + 1, WIDTH - 1)] - row[max(x - radius, 0)]
+            rows.append(out)
+        for x in range(WIDTH):
+            total = sum(rows[0][x] for _ in range(radius + 1)) + sum(rows[min(i, HEIGHT - 1)][x] for i in range(1, radius + 1))
+            for y in range(HEIGHT):
+                values[y][x] = total / (2 * radius + 1)
+                total += rows[min(y + radius + 1, HEIGHT - 1)][x] - rows[max(y - radius, 0)][x]
+    return values
+
+
+def paint():
+    across, down = Noise(11), Noise(23)
+    layers = [[[0.0] * WIDTH for _ in range(HEIGHT)] for _ in range(3)]
+    for y in range(HEIGHT):
+        for x in range(WIDTH):
+            px = x + (across.layered(x, y) - 0.47) * 240
+            py = y + (down.layered(x, y) - 0.47) * 240
+            for channel, cx, cy, rx, ry in PATCHES:
+                if ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 <= 1:
+                    layers[channel][y][x] = 1.0
+    layers = [blur(layer, 12) for layer in layers]
+
+    # Where patches meet they share the paper, so that no place gets darker than one colour alone.
+    pixels = bytearray()
+    for y in range(HEIGHT):
+        pixels.append(0)
+        for x in range(WIDTH):
+            parts = [layer[y][x] for layer in layers]
+            total = max(1.0, sum(parts))
+            pixels.extend(round(255 * part / total) for part in parts)
+    return bytes(pixels)
+
+
+def chunk(kind, data):
+    return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+
+
+def png(pixels):
+    header = struct.pack('>IIBBBBB', WIDTH, HEIGHT, 8, 2, 0, 0, 0)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(pixels, 9)) + chunk(b'IEND', b'')
+
+
+if __name__ == '__main__':
+    picture = png(paint())
+    for target in TARGETS:
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(picture)
+        print(target.relative_to(ROOT), len(picture), 'bytes')

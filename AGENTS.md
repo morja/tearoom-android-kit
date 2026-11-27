@@ -33,6 +33,12 @@ github.com/morja/tearoom-android-kit under Apache-2.0. Decisions live in
   the Play listing for the app's "Rate the app" row (`openListing`). The Play call sits behind
   `ReviewLauncher`; test builds force it through `FakeReviewManager` (`forceNext`, `reset`,
   `ReviewDebugReceiver`). No surface: the row is the app's.
+- `:looks` (`one.tearoom:looks`, 1.0.0) – the colours of five looks from one hue (ADR-0009, from
+  Paperboat ADR-0023), optional: `Look`, `Scheme` (ARGB), `Looks.scheme(look, hue, dark)`, `strip`,
+  `washMatrix`, the watercolour picture `Wash.picture` (resource `looks_wash`, painted by
+  `looks/make-wash`) and `Wash.tinted` for bitmaps. No theme layer, no Compose, no start hues: the app
+  maps the scheme to its own tokens. `looks/theme-vectors.json` is the reference for this module and
+  Paperboat's Swift side.
 - `:testing` (`one.tearoom:testing`) – the rules behind the apps' guardrail tests as a pure JVM
   library (ADR-0003): `Guardrails.sources`, `colourLiterals`, `rawSizes`, `forbiddenImports`, `onlyIn`,
   `translations`, plus `Baseline` for counted exceptions that may only shrink. No Android, no test
@@ -49,7 +55,7 @@ github.com/morja/tearoom-android-kit under Apache-2.0. Decisions live in
 3. Plain `com.android.billingclient:billing` (callbacks), not `billing-ktx`.
 4. AGP, Kotlin and Gradle follow the newest app that includes this build (now Dahlia: AGP 9.4.1,
    built-in Kotlin 2.4.20, Gradle 9.8.0; the Kotlin JVM plugin of `:testing` and the Compose plugin of
-   the `-ui` modules match that Kotlin). minSdk 26, Java 17 bytecode. `:unlock`, `:permissions` and `:review`
+   the `-ui` modules match that Kotlin). minSdk 26, Java 17 bytecode. `:unlock`, `:permissions`, `:review` and `:looks`
    compile against 36 and may stay below an app's compileSdk; `:unlock-ui` and `:permissions-ui`
    compile against the Compose BOM the newest app uses (2026.09.00, compileSdk 37) and every app on
    them uses the same BOM (ADR-0004).
@@ -66,12 +72,15 @@ github.com/morja/tearoom-android-kit under Apache-2.0. Decisions live in
    `android-permissions` (ADR-0004, ADR-0005, ADR-0007, ADR-0008).
    In `:review` a case in `ReviewPolicyTest` or, at the Play and lifecycle boundary, `AppReviewTest`
    (Robolectric, a fake `ReviewLauncher`).
+   In `:looks` a colour change updates `looks/theme-vectors.json` and Paperboat's `Theme.swift` in the same
+   step and keeps `LooksTest` (vectors, contrasts at all hues, the whole wash) green; the tint at the
+   bitmap boundary is `WashTest` (Robolectric, native graphics).
 7. Every app that includes the library must still pass its own checks after a change here; the
    library has no version pinning between apps.
 8. Never log purchase tokens, order ids or signatures.
 
 ## Checks
 
-- `scripts/check` – unit tests of all six modules, lint and release builds of the five Android ones.
+- `scripts/check` – unit tests of all seven modules, lint and release builds of the six Android ones.
 
 Agents work on branches. Committing, merging and pushing follow the global rules. They never merge into another repo and never publish.

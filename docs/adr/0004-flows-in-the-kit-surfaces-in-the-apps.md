@@ -49,3 +49,10 @@ once, that behaves the same in every app; surfaces may differ per app, behaviour
   button keeps its place while the price loads, the reason stands under it, Try again next to it).
 - The next flow of this kind (a widget debug mark, an app language picker) follows the same split:
   the rule and its default surface in the kit, the place and the words in the app.
+
+## Amendment, 27 November 2026
+
+- `:looks` (ADR-0009) is the one shared colour calculation: the scheme of five looks from one hue, the
+  watercolour picture and its tint. It is optional and still no theme layer: no Compose, no tokens, no
+  `MaterialTheme`; each app maps the scheme to its own surfaces (user decision, Mathis, Mellowbell
+  ADR-0005). Apps that do not name it are unaffected.

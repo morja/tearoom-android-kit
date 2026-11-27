@@ -5,7 +5,8 @@ through Google Play Billing (taken over from Lazy Moves, billing hardening of 16
 `AppUnlock` as the one holder every app declares; `unlock-ui`, the default purchase surface in Compose
 and Material 3; `permissions`, one flow for asking, losing and recovering a runtime permission or a
 special app access (notification access, exact alarms), with `permissions-ui` as its default surface; `review`, the one rule for asking for a Google Play rating
-and the Play listing behind each app's "Rate the app" row; and `testing`, the rules behind the apps' guardrail tests as
+and the Play listing behind each app's "Rate the app" row; `looks`, the colours of five looks computed from one hue
+(optional, no theme layer); and `testing`, the rules behind the apps' guardrail tests as
 a pure JVM library. The rule behind the flows: flows in the kit, surfaces in the apps (ADR-0004).
 
 ## Using it in an app
@@ -39,6 +40,7 @@ implementation("one.tearoom:unlock-ui:1.1.1") // the default purchase sheet; app
 implementation("one.tearoom:permissions:1.2.0")
 implementation("one.tearoom:permissions-ui:1.0.0") // the default permission sheet and hint; the same rule
 implementation("one.tearoom:review:1.0.0") // the rating prompt and the listing for the settings row
+implementation("one.tearoom:looks:1.0.0") // optional: the five looks from one hue, for apps with a look setting
 testImplementation("one.tearoom:testing:1.0.0")
 ```
 
@@ -242,6 +244,43 @@ SettingsRow(stringResource(R.string.rate_app), onClick = { Review.openListing(co
   (also `RESET` and `STATUS`; the status line comes back as the broadcast's data).
 - No own pre-question, no routing of unhappy users, no reward: Google forbids all three.
 
+## looks in short
+
+```kotlin
+// The app's own start: the kit holds no defaults (Paperboat 205, Mellowbell Watercolour at 50).
+val scheme = Looks.scheme(Look.WATERCOLOUR, hue = 50, dark = isSystemInDarkTheme())
+
+// Map it to the app's own tokens; the kit has no theme layer.
+val ink = Color(scheme.groundInk)              // words on the ground; scheme.ink on a card or sheet
+
+// The ground in Compose: the wash tinted with the colour matrix, a gradient, or one colour.
+val ground = when {
+    scheme.wash.isNotEmpty() -> Modifier.paint(
+        painterResource(Wash.picture), sizeToIntrinsics = false, contentScale = ContentScale.Crop,
+        colorFilter = ColorFilter.colorMatrix(ColorMatrix(Looks.washMatrix(scheme))),
+    )
+    scheme.ground != scheme.groundEnd -> Modifier.background(Brush.linearGradient(listOf(Color(scheme.ground), Color(scheme.groundEnd))))
+    else -> Modifier.background(Color(scheme.ground))
+}
+
+// A widget or a canvas: the tinted wash as a bitmap, null outside Watercolour.
+val picture: Bitmap? = Wash.tinted(context, scheme)
+```
+
+- Five looks (`Look`: `PAPER`, `CONTRAST`, `WATERCOLOUR`, `GRADIENT`, `SOLID`), one hue from 0 to 359,
+  light or dark (ADR-0009, from Paperboat ADR-0023). In Paper and Contrast the hue only colours the accent.
+- `Scheme` holds every colour as ARGB: the ground (`ground` to `groundEnd`) and what stands directly on
+  it (`groundInk`, `groundMuted`, `groundAccent`, `groundOnAccent`, `bar`), what stands on a card or a
+  sheet (`surface`, `sheet`, `ink`, `muted`, `line`, `accent`, `onAccent`), the contrast look's `edge`,
+  and for Watercolour the three `wash` colours at `strength` and the card's `shadow`. `lightGround` says
+  whether the system bars take dark symbols.
+- `Looks.strip` is the slider's colours, one for every 30 degrees; `tone(l, c, h)` one OKLCH colour,
+  `over`, `luminance` and `contrast` the helpers an app's own checks use.
+- The tests hold for the scheme as it is: words 4.5 : 1 on every ground, slip, sheet and button, the
+  chosen tab 3 : 1, at all five looks, all 360 hues, light and dark; cards 1.2 : 1 apart over the whole wash.
+- `looks/theme-vectors.json` is the one reference for the colours, for this module and for Paperboat's
+  Swift side. `looks/make-wash` paints the picture (`looks_wash`, 360 by 640, 92 KB).
+
 ## testing in short
 
 `one.tearoom.testing.Guardrails` scans sources and resources and returns hits; the app's test asserts
@@ -303,6 +342,10 @@ reference app for that kind (ADR-0007); it is also the reference app for exact a
 
 - 1.2.0 (13 November 2026): `PermissionKind.ExactAlarm`, the exact-alarm access (ADR-0008).
 - 1.1.0 (13 November 2026): `PermissionKind.NotificationListener`, notification access (ADR-0007).
+
+Since 27 November 2026 Paperboat takes its five looks from `looks` (ADR-0009) and maps the scheme to its
+own tokens; its Mac and iPhone side keeps `PaperboatCore/Theme.swift` and tests it against the kit's
+vector file. Mellowbell follows.
 
 Since 11 November 2026 all four ask for a Play rating through `review` (ADR-0006, proposed):
 
