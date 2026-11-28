@@ -1,6 +1,6 @@
 # ADR-0011 · The widget look, sizes, painting and sheet rules, as an optional module
 
-Status: proposed, 28 November 2026 (Mathis on Mellowbell's widgets, after Weatherfold's model: "eine schöne
+Status: accepted, 28 November 2026 (user decision, Mathis: "Ja, bauen"; first asked on Mellowbell's widgets, after Weatherfold's model: "eine schöne
 Lösung finden, die halt jetzt auch in Zukunft wir dann wiederverwenden können")
 
 ## Context
@@ -54,11 +54,11 @@ light wallpaper) are the expensive part, as for the looks (ADR-0009).
     size (`line`, `tightLine`, `width` with tabular digits, `fits`, three faces). The numbers stay the app's:
     each app keeps its `WidgetMetrics` with its type roles, frame and buttons and picks its reference and
     bounds, because those are its design.
-  - `SheetRules` and `Finding`, the layout rules of the widget sheet: `cut`, `cut-lines`, `clipped`, `edge`,
-    `overlap`, `tiny`, `uneven-v`, `uneven-h` and the warning `shortened`. The rules run on leaves (texts and
-    icons) and blocks (anything with a ground) as rectangles; `SheetRules.of(view, density, sentences,
-    ornaments, edge)` collects them from a laid-out widget, the way Paperboat and Mellowbell check theirs, and a
-    painter that records its leaves (Weatherfold) can hand them over directly. The app passes which texts may
+  - `SheetRules` and `SheetFinding`, the layout rules of the widget sheet: `cut`, `cut-lines`, `clipped`,
+    `edge`, `overlap`, `tiny`, `uneven-v`, `uneven-h` and the warning `shortened`. The rules run on leaves
+    (texts and icons) and blocks (anything with a ground) as rectangles; `SheetViews.check(view, density,
+    sentences, ornaments, edge)` collects them from a laid-out widget, the way Paperboat and Mellowbell check
+    theirs, and a painter that records its leaves (Weatherfold) hands them to `SheetRules.check` directly. The app passes which texts may
     end in an ellipsis and which ornaments sit at the edge on purpose, and the edge (8 dp, 0 for a widget
     without a frame).
 

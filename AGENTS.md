@@ -39,6 +39,13 @@ github.com/morja/tearoom-android-kit under Apache-2.0. Decisions live in
   `looks/make-wash`) and `Wash.tinted` for bitmaps. No theme layer, no Compose, no start hues: the app
   maps the scheme to its own tokens. `looks/theme-vectors.json` is the reference for this module and
   Paperboat's Swift side.
+- `:widgets` (`one.tearoom:widgets`, 1.0.0) – the home-screen widget look after Weatherfold's model
+  (ADR-0011), optional, on top of `:looks`: `WidgetLook` (follow the app or a look with hue and shade,
+  `WidgetBackground` Opaque/Half/None, `WidgetText`, the stored line, the start look passed in),
+  `WidgetPalette` (every colour, the text from the wallpaper where it shows through), `WidgetPaint` with
+  `WidgetSkin`, `WidgetFrame` (the app's ids), `groundPicture` and `wallpaperColour` for RemoteViews,
+  `WidgetScale`/`WidgetReference` and `WidgetType` (k and measured text; the roles stay the app's), and
+  `SheetRules`/`SheetViews` (the widget sheet's layout rules). No resources, no text, no Compose.
 - `:testing` (`one.tearoom:testing`) – the rules behind the apps' guardrail tests as a pure JVM
   library (ADR-0003): `Guardrails.sources`, `colourLiterals`, `rawSizes`, `forbiddenImports`, `onlyIn`,
   `translations`, plus `Baseline` for counted exceptions that may only shrink. No Android, no test
@@ -55,8 +62,8 @@ github.com/morja/tearoom-android-kit under Apache-2.0. Decisions live in
 3. Plain `com.android.billingclient:billing` (callbacks), not `billing-ktx`.
 4. AGP, Kotlin and Gradle follow the newest app that includes this build (now Dahlia: AGP 9.4.1,
    built-in Kotlin 2.4.20, Gradle 9.8.0; the Kotlin JVM plugin of `:testing` and the Compose plugin of
-   the `-ui` modules match that Kotlin). minSdk 26, Java 17 bytecode. `:unlock`, `:permissions`, `:review` and `:looks`
-   compile against 36 and may stay below an app's compileSdk; `:unlock-ui` and `:permissions-ui`
+   the `-ui` modules match that Kotlin). minSdk 26, Java 17 bytecode. `:unlock`, `:permissions`, `:review`, `:looks`
+   and `:widgets` compile against 36 and may stay below an app's compileSdk; `:unlock-ui` and `:permissions-ui`
    compile against the Compose BOM the newest app uses (2026.09.00, compileSdk 37) and every app on
    them uses the same BOM (ADR-0004).
 5. Approval needed for new dependencies, new modules and any deviation from an ADR.
@@ -72,6 +79,9 @@ github.com/morja/tearoom-android-kit under Apache-2.0. Decisions live in
    `android-permissions` (ADR-0004, ADR-0005, ADR-0007, ADR-0008).
    In `:review` a case in `ReviewPolicyTest` or, at the Play and lifecycle boundary, `AppReviewTest`
    (Robolectric, a fake `ReviewLauncher`).
+   In `:widgets` a palette change keeps `WidgetLookTest` (every look, every 30°, both wallpapers) green, a
+   sheet rule a case in `SheetRulesTest`, measuring and views `WidgetTypeTest`/`SheetViewsTest`
+   (Robolectric); each app on the module then runs its widget sheet against its references.
    In `:looks` a colour change updates `looks/theme-vectors.json` and Paperboat's `Theme.swift` in the same
    step and keeps `LooksTest` (vectors, contrasts at all hues, the whole wash) green; the tint at the
    bitmap boundary is `WashTest` (Robolectric, native graphics).
@@ -81,6 +91,6 @@ github.com/morja/tearoom-android-kit under Apache-2.0. Decisions live in
 
 ## Checks
 
-- `scripts/check` – unit tests of all seven modules, lint and release builds of the six Android ones.
+- `scripts/check` – unit tests of all eight modules, lint and release builds of the seven Android ones.
 
 Agents work on branches. Committing, merging and pushing follow the global rules. They never merge into another repo and never publish.

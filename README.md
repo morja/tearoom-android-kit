@@ -6,7 +6,8 @@ through Google Play Billing (taken over from Lazy Moves, billing hardening of 16
 and Material 3; `permissions`, one flow for asking, losing and recovering a runtime permission or a
 special app access (notification access, exact alarms), with `permissions-ui` as its default surface; `review`, the one rule for asking for a Google Play rating
 and the Play listing behind each app's "Rate the app" row; `looks`, the colours of six looks computed from one hue
-(optional, no theme layer); and `testing`, the rules behind the apps' guardrail tests as
+(optional, no theme layer); `widgets`, the home-screen widget look after Weatherfold's model with its
+palette, painting, sizes and sheet rules (optional); and `testing`, the rules behind the apps' guardrail tests as
 a pure JVM library. The rule behind the flows: flows in the kit, surfaces in the apps (ADR-0004).
 
 ## Using it in an app
@@ -41,6 +42,7 @@ implementation("one.tearoom:permissions:1.2.0")
 implementation("one.tearoom:permissions-ui:1.0.0") // the default permission sheet and hint; the same rule
 implementation("one.tearoom:review:1.0.0") // the rating prompt and the listing for the settings row
 implementation("one.tearoom:looks:1.1.0") // optional: the six looks from one hue, for apps with a look setting
+implementation("one.tearoom:widgets:1.0.0") // optional: the widget look, palette, painting, sizes and sheet rules
 testImplementation("one.tearoom:testing:1.0.0")
 ```
 
@@ -282,6 +284,53 @@ val picture: Bitmap? = Wash.tinted(context, scheme)
 - `looks/theme-vectors.json` is the one reference for the colours, for this module and for Paperboat's
   Swift side. `looks/make-wash` paints the picture (`looks_wash`, 360 by 640, 92 KB).
 
+## widgets in short
+
+```kotlin
+// The app's start look; the kit has none. Stored as one line in the app's preferences.
+val start = WidgetLook.start(Look.WATERCOLOUR, 50)
+val look = WidgetLook.decode(prefs.getString("look", null), start)
+
+// The colours for the phone's light and dark, the wallpaper's main colour deciding where it shows through.
+val wallpaper = wallpaperColour(context)
+val day = WidgetPalette.of(look, appLook, appHue, look.dark(phoneDark = false, appDark = appDarkByDay), wallpaper)
+val night = WidgetPalette.of(look, appLook, appHue, look.dark(phoneDark = true, appDark = appDarkAtNight), wallpaper)
+val now = if (phoneDark) night else day
+val skin = WidgetSkin(day, night, now, groundPicture(context, now), mark = debuggable)
+
+// Painting RemoteViews (Android 12 and later) with the app's ids for ground, picture, mark and card shapes.
+val frame = WidgetFrame(R.id.widget_root, R.id.ground_picture, R.id.debug_mark, R.drawable.widget_card, R.drawable.widget_card_edge)
+WidgetPaint(context, views, skin, frame).apply {
+    ground()
+    card(R.id.list)
+    text(R.id.title) { it.cardInk }
+    button(R.id.play)
+}
+
+// Sizes: k from the laid-out size against a measured reference; the roles on top are the app's.
+val k = WidgetScale.k(w, h, WidgetReference.NOVA_2X2, min = 0.9f, max = 1.3f)
+val fits = WidgetType(context).fits(name, 16f * k, room, WidgetType.Face.MEDIUM)
+
+// The widget sheet's layout rules on a laid-out widget (debug build).
+val findings = SheetViews.check(view, density, sentences = setOf(R.id.step), ornaments = setOf(R.id.debug_mark, R.id.ground_picture))
+```
+
+- `WidgetLook`: follow the app or one of the looks with its hue and `WidgetShade` (System, Light, Dark);
+  `WidgetBackground` Opaque, Half or None; `WidgetText` Auto, Light or Dark. `colourApplies`,
+  `ownColourApplies` and `textApplies` say which controls the widget page shows (ADR-0011, after
+  Weatherfold ADR 0008 and 0014, first built in Mellowbell ADR-0014).
+- `WidgetPalette`: Opaque keeps the look's inks; Half takes the first ink that reads 4.5 : 1 on half the
+  ground over the wallpaper (look ink, the Paper inks, black or white); None has no ground and no card,
+  Auto reads the wallpaper. Tested for every look at every 30°, light and dark, on a dark and a light
+  wallpaper.
+- `WidgetPaint` lays every colour as a day and night pair, so the launcher switches them; the shapes stay
+  the app's resources with its radii. `wallpaperColour` needs no permission.
+- `WidgetScale` and `WidgetType` are the mechanism; each app keeps its `WidgetMetrics` with its frame,
+  type roles and buttons.
+- `SheetRules` checks `cut`, `cut-lines`, `clipped`, `edge`, `overlap`, `tiny`, `uneven-v`, `uneven-h` and
+  warns `shortened` on rectangles; `SheetViews` takes them from a laid-out widget, a painter can hand its
+  own leaves to `SheetRules.check`. `edge = 0` for a widget without a frame.
+
 ## testing in short
 
 `one.tearoom.testing.Guardrails` scans sources and resources and returns hits; the app's test asserts
@@ -338,6 +387,9 @@ Since 6 November 2026 all four apps and the Cockpit template run their guardrail
 Since 13 November 2026 LSX Switch asks for notification access through `permissions` 1.1.0 and is the
 reference app for that kind (ADR-0007); it is also the reference app for exact alarms (`permissions`
 1.2.0, ADR-0008).
+
+Since 28 November 2026 Mellowbell draws its two widgets with `widgets` (ADR-0011), its sheet the same
+picture for picture as before; Paperboat and Weatherfold keep their own widget code until they move.
 
 `looks` versions:
 
