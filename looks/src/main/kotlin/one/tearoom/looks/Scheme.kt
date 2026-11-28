@@ -30,6 +30,9 @@ data class Scheme(
     val strength: Double = 0.0,
     val shadow: Int = 0,
 ) {
-    /** The ground is light, so the system bars over it take dark symbols. */
-    val lightGround: Boolean get() = Looks.luminance(groundInk) < 0.5
+    /**
+     * The ground is light, so the system bars over it take dark symbols: its words are darker than the
+     * ground itself. Compared with the ground, not a fixed line, because Dusk's words are a dim light.
+     */
+    val lightGround: Boolean get() = Looks.luminance(groundInk) < Looks.luminance(ground)
 }

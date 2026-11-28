@@ -11,3 +11,4 @@
 | [0007](0007-special-app-access.md) | Special app access in the permission flow: notification access | accepted |
 | [0008](0008-exact-alarm-access.md) | Special app access in the permission flow: exact alarms | accepted |
 | [0009](0009-looks-from-one-hue.md) | The looks from one hue, as an optional module | accepted |
+| [0010](0010-dusk-look.md) | Dusk, a sixth look that stays dark and dim | accepted |

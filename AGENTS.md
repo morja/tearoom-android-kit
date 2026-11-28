@@ -33,8 +33,8 @@ github.com/morja/tearoom-android-kit under Apache-2.0. Decisions live in
   the Play listing for the app's "Rate the app" row (`openListing`). The Play call sits behind
   `ReviewLauncher`; test builds force it through `FakeReviewManager` (`forceNext`, `reset`,
   `ReviewDebugReceiver`). No surface: the row is the app's.
-- `:looks` (`one.tearoom:looks`, 1.0.0) – the colours of five looks from one hue (ADR-0009, from
-  Paperboat ADR-0023), optional: `Look`, `Scheme` (ARGB), `Looks.scheme(look, hue, dark)`, `strip`,
+- `:looks` (`one.tearoom:looks`, 1.1.0) – the colours of six looks from one hue (ADR-0009, from
+  Paperboat ADR-0023; Dusk ADR-0010), optional; an app lists the looks it offers: `Look`, `Scheme` (ARGB), `Looks.scheme(look, hue, dark)`, `strip`,
   `washMatrix`, the watercolour picture `Wash.picture` (resource `looks_wash`, painted by
   `looks/make-wash`) and `Wash.tinted` for bitmaps. No theme layer, no Compose, no start hues: the app
   maps the scheme to its own tokens. `looks/theme-vectors.json` is the reference for this module and

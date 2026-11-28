@@ -10,7 +10,7 @@ import kotlin.math.sin
 
 /**
  * The colours of the looks, computed from one hue in OKLCH (ADR-0009, from Paperboat's ADR-0023).
- * `looks/theme-vectors.json` holds the result for 40 cases from an independent version; this module and
+ * `looks/theme-vectors.json` holds the result for 48 cases from an independent version; this module and
  * Paperboat's Swift side both test against it.
  */
 object Looks {
@@ -76,6 +76,7 @@ object Looks {
                     ink = DARK_INK, muted = argb(0xFF4A4944), line = alpha(BLACK, 0.1), accent = accent, onAccent = WHITE, edge = CLEAR,
                 )
             }
+            Look.DUSK -> dusk(h)
             Look.SOLID -> if (dark) {
                 val strong = tone(0.38, 0.10, h)
                 Scheme(
@@ -95,6 +96,24 @@ object Looks {
                 )
             }
         }
+    }
+
+    /**
+     * Dark and dim in both light and dark (ADR-0010): for practice in a dark room, where even a dark
+     * look glares. Words are a soft light, the accent a quiet glow; every pair still reads 4.5 : 1.
+     */
+    private fun dusk(h: Double): Scheme {
+        val ground = tone(0.20, 0.03, h)
+        val slip = tone(0.25, 0.025, h)
+        val words = tone(0.76, 0.02, h)
+        val quiet = tone(0.64, 0.02, h)
+        val glow = tone(0.64, 0.08, h)
+        val deep = tone(0.18, 0.03, h)
+        return Scheme(
+            ground = ground, groundEnd = ground, groundInk = words, groundMuted = quiet, groundAccent = glow, groundOnAccent = deep,
+            bar = alpha(BLACK, 0.3), surface = slip, sheet = slip, ink = words, muted = quiet, line = alpha(WHITE, 0.1),
+            accent = glow, onAccent = deep, edge = CLEAR,
+        )
     }
 
     private fun paper(ground: Int, surface: Int, ink: Int, muted: Int, line: Int, accent: Int, onAccent: Int) = Scheme(

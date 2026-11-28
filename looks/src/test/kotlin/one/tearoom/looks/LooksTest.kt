@@ -16,7 +16,7 @@ class LooksTest {
     @Test
     fun coloursMatchTheVectorsOfBothSides() {
         val vectors = Vectors.read()
-        assertEquals(40, vectors.size)
+        assertEquals(48, vectors.size)
         vectors.forEach { row ->
             val scheme = Looks.scheme(row.look, row.hue, row.dark)
             val fields = mapOf(
@@ -105,6 +105,25 @@ class LooksTest {
     fun onlyWatercolourHasAWash() {
         Look.entries.forEach { look ->
             listOf(false, true).forEach { dark -> assertEquals("$look", look == Look.WATERCOLOUR, Looks.scheme(look, 50, dark).wash.isNotEmpty()) }
+        }
+    }
+
+    @Test
+    fun duskIsTheSameInLightAndDark() {
+        listOf(0, 50, 200, 300).forEach { hue -> assertEquals(Looks.scheme(Look.DUSK, hue, false), Looks.scheme(Look.DUSK, hue, true)) }
+        assertTrue(Looks.scheme(Look.DUSK, 50, false).lightGround.not())
+    }
+
+    @Test
+    fun theFiveFirstLooksKeepTheirSystemBars() {
+        // Before Dusk the rule was "words below half the light"; the five looks keep what it gave.
+        (Look.entries - Look.DUSK).forEach { look ->
+            listOf(false, true).forEach { dark ->
+                (0..359 step 15).forEach { hue ->
+                    val scheme = Looks.scheme(look, hue, dark)
+                    assertEquals("$look $hue dark=$dark", Looks.luminance(scheme.groundInk) < 0.5, scheme.lightGround)
+                }
+            }
         }
     }
 

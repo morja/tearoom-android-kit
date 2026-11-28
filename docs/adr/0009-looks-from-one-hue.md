@@ -46,3 +46,8 @@ copied; the kit had no theme layer because the apps look different on purpose (A
 - The tests check the contrasts of the scheme, not an app's screens; an app that lays a colour where the
   scheme does not mean it checks that itself.
 - Re-painting the picture (`looks/make-wash`) breaks Paperboat's Mac test until its copies are replaced.
+
+## Amendment, 28 November 2026
+
+A sixth look, Dusk, and the rule for light grounds: [ADR-0010](0010-dusk-look.md). The vector file now
+holds 48 cases.

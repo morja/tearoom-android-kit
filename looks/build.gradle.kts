@@ -6,7 +6,7 @@ plugins {
 // The colours of Paperboat's five looks from one hue (ADR-0009): the calculation, the watercolour picture
 // and its tint. Optional, and no theme layer: each app maps the Scheme to its own tokens (ADR-0004).
 group = "one.tearoom"
-version = "1.0.0"
+version = "1.1.0"
 
 android {
     namespace = "one.tearoom.looks"

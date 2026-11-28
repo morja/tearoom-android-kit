@@ -5,7 +5,7 @@ through Google Play Billing (taken over from Lazy Moves, billing hardening of 16
 `AppUnlock` as the one holder every app declares; `unlock-ui`, the default purchase surface in Compose
 and Material 3; `permissions`, one flow for asking, losing and recovering a runtime permission or a
 special app access (notification access, exact alarms), with `permissions-ui` as its default surface; `review`, the one rule for asking for a Google Play rating
-and the Play listing behind each app's "Rate the app" row; `looks`, the colours of five looks computed from one hue
+and the Play listing behind each app's "Rate the app" row; `looks`, the colours of six looks computed from one hue
 (optional, no theme layer); and `testing`, the rules behind the apps' guardrail tests as
 a pure JVM library. The rule behind the flows: flows in the kit, surfaces in the apps (ADR-0004).
 
@@ -40,7 +40,7 @@ implementation("one.tearoom:unlock-ui:1.1.1") // the default purchase sheet; app
 implementation("one.tearoom:permissions:1.2.0")
 implementation("one.tearoom:permissions-ui:1.0.0") // the default permission sheet and hint; the same rule
 implementation("one.tearoom:review:1.0.0") // the rating prompt and the listing for the settings row
-implementation("one.tearoom:looks:1.0.0") // optional: the five looks from one hue, for apps with a look setting
+implementation("one.tearoom:looks:1.1.0") // optional: the six looks from one hue, for apps with a look setting
 testImplementation("one.tearoom:testing:1.0.0")
 ```
 
@@ -267,8 +267,9 @@ val ground = when {
 val picture: Bitmap? = Wash.tinted(context, scheme)
 ```
 
-- Five looks (`Look`: `PAPER`, `CONTRAST`, `WATERCOLOUR`, `GRADIENT`, `SOLID`), one hue from 0 to 359,
-  light or dark (ADR-0009, from Paperboat ADR-0023). In Paper and Contrast the hue only colours the accent.
+- Six looks (`Look`: `PAPER`, `CONTRAST`, `WATERCOLOUR`, `GRADIENT`, `SOLID`, `DUSK`), one hue from 0 to
+  359, light or dark (ADR-0009, from Paperboat ADR-0023). In Paper and Contrast the hue only colours the
+  accent; Dusk is dark and dim in both (ADR-0010). An app lists the looks it offers.
 - `Scheme` holds every colour as ARGB: the ground (`ground` to `groundEnd`) and what stands directly on
   it (`groundInk`, `groundMuted`, `groundAccent`, `groundOnAccent`, `bar`), what stands on a card or a
   sheet (`surface`, `sheet`, `ink`, `muted`, `line`, `accent`, `onAccent`), the contrast look's `edge`,
@@ -277,7 +278,7 @@ val picture: Bitmap? = Wash.tinted(context, scheme)
 - `Looks.strip` is the slider's colours, one for every 30 degrees; `tone(l, c, h)` one OKLCH colour,
   `over`, `luminance` and `contrast` the helpers an app's own checks use.
 - The tests hold for the scheme as it is: words 4.5 : 1 on every ground, slip, sheet and button, the
-  chosen tab 3 : 1, at all five looks, all 360 hues, light and dark; cards 1.2 : 1 apart over the whole wash.
+  chosen tab 3 : 1, at all six looks, all 360 hues, light and dark; cards 1.2 : 1 apart over the whole wash.
 - `looks/theme-vectors.json` is the one reference for the colours, for this module and for Paperboat's
   Swift side. `looks/make-wash` paints the picture (`looks_wash`, 360 by 640, 92 KB).
 
@@ -338,6 +339,10 @@ Since 13 November 2026 LSX Switch asks for notification access through `permissi
 reference app for that kind (ADR-0007); it is also the reference app for exact alarms (`permissions`
 1.2.0, ADR-0008).
 
+`looks` versions:
+
+- 1.1.0 (28 November 2026): `Look.DUSK`, and `lightGround` compares the words with the ground (ADR-0010).
+
 `permissions` versions:
 
 - 1.2.0 (13 November 2026): `PermissionKind.ExactAlarm`, the exact-alarm access (ADR-0008).
@@ -345,7 +350,7 @@ reference app for that kind (ADR-0007); it is also the reference app for exact a
 
 Since 27 November 2026 Paperboat takes its five looks from `looks` (ADR-0009) and maps the scheme to its
 own tokens; its Mac and iPhone side keeps `PaperboatCore/Theme.swift` and tests it against the kit's
-vector file. Mellowbell follows.
+vector file. Mellowbell takes all six; Paperboat offers the first five.
 
 Since 11 November 2026 all four ask for a Play rating through `review` (ADR-0006, proposed):
 
