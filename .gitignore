@@ -5,3 +5,8 @@ build/
 *.iml
 local.properties
 .DS_Store
+
+# Swift package builds and agent worktrees
+.build/
+.swiftpm/
+.claude/worktrees/

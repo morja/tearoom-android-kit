@@ -12,3 +12,4 @@ cd "$(dirname "$0")/.."
   :review:testDebugUnitTest :review:lintDebug :review:assembleRelease \
   :looks:testDebugUnitTest :looks:lintDebug :looks:assembleRelease \
   :widgets:testDebugUnitTest :widgets:lintDebug :widgets:assembleRelease
+swift test --quiet --package-path apple/TearoomLooks

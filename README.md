@@ -283,6 +283,8 @@ val picture: Bitmap? = Wash.tinted(context, scheme)
   chosen tab 3 : 1, at all six looks, all 360 hues, light and dark; cards 1.2 : 1 apart over the whole wash.
 - `looks/theme-vectors.json` is the one reference for the colours, for this module and for Paperboat's
   Swift side. `looks/make-wash` paints the picture (`looks_wash`, 360 by 640, 92 KB).
+- Swift: the package `apple/TearoomLooks` (ADR-0012) gives an iPhone or Mac app the same `Looks.scheme(.watercolour,
+  hue: 50, dark: dark)` and `Wash.tinted(scheme)`; an app adds it to its XcodeGen project as a local package.
 
 ## widgets in short
 

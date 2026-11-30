@@ -39,6 +39,9 @@ github.com/morja/tearoom-android-kit under Apache-2.0. Decisions live in
   `looks/make-wash`) and `Wash.tinted` for bitmaps. No theme layer, no Compose, no start hues: the app
   maps the scheme to its own tokens. `looks/theme-vectors.json` is the reference for this module and
   Paperboat's Swift side.
+- `apple/TearoomLooks` (Swift package, ADR-0012) – the same looks for the apps' iPhone and Mac sides:
+  `TearoomLooks` (`Look`, `Scheme`, `Looks`, pure Foundation) and `TearoomWash` (the picture and
+  `Wash.tinted`, Core Image). Its tests read `looks/theme-vectors.json` and the Android picture.
 - `:widgets` (`one.tearoom:widgets`, 1.0.0) – the home-screen widget look after Weatherfold's model
   (ADR-0011), optional, on top of `:looks`: `WidgetLook` (follow the app or a look with hue and shade,
   `WidgetBackground` Opaque/Half/None, `WidgetText`, the stored line, the start look passed in),
