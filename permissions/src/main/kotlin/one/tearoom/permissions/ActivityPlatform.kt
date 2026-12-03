@@ -61,7 +61,7 @@ class ActivityPlatform(private val activity: Activity, private val launcher: (Li
 object PermissionSettings {
     /**
      * The page where [stage] is changed: the app's notification settings for notifications (the toggle
-     * is right there); the special accesses' own pages (notification access, "Alarms & reminders");
+     * is right there); the special accesses' own pages (notification access, "Alarms & reminders", full-screen notifications);
      * App info for everything else, since the permission pages themselves are not public. The app's
      * text names the rest of the way.
      */
@@ -69,6 +69,7 @@ object PermissionSettings {
         PermissionKind.Notifications -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
         is PermissionKind.NotificationListener -> SpecialAccess.listenerIntent(context, stage)
         PermissionKind.ExactAlarm -> SpecialAccess.exactAlarmIntent(context)
+        PermissionKind.FullScreenIntent -> SpecialAccess.fullScreenIntent(context)
         else -> appInfo(context)
     }
 
@@ -77,13 +78,13 @@ object PermissionSettings {
      * found through wrappers (an app's themed or localised Compose context); only without one does
      * the page open in a task of its own. Where the notification listener's own page is missing (a
      * system without it), the list of all notification listeners opens instead; where the
-     * "Alarms & reminders" page is missing, App info.
+     * "Alarms & reminders" or the full-screen page is missing, App info.
      */
     fun open(context: Context, stage: PermissionKind) {
         if (start(context, intent(context, stage))) return
         when (stage) {
             is PermissionKind.NotificationListener -> start(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            PermissionKind.ExactAlarm -> start(context, appInfo(context))
+            PermissionKind.ExactAlarm, PermissionKind.FullScreenIntent -> start(context, appInfo(context))
             else -> Unit
         }
     }
@@ -125,7 +126,7 @@ object PermissionSettings {
     fun option(context: Context, stage: PermissionKind): String = when (stage) {
         is PermissionKind.BackgroundLocation -> backgroundOptionLabel(context)
         // A special app access is never blocked, so no settings path names an option for it.
-        is PermissionKind.NotificationListener, PermissionKind.ExactAlarm -> ""
+        is PermissionKind.NotificationListener, PermissionKind.ExactAlarm, PermissionKind.FullScreenIntent -> ""
         else -> groupLabel(context, stage)
     }
 
@@ -169,7 +170,7 @@ object PermissionSettings {
             PermissionKind.Microphone -> "MICROPHONE"
             PermissionKind.PhysicalActivity -> "ACTIVITY_RECOGNITION"
             is PermissionKind.NearbyDevices -> if (sdk >= 31) "NEARBY_DEVICES" else "LOCATION"
-            is PermissionKind.NotificationListener, PermissionKind.ExactAlarm -> return ""
+            is PermissionKind.NotificationListener, PermissionKind.ExactAlarm, PermissionKind.FullScreenIntent -> return ""
             is PermissionKind.Media -> when {
                 sdk < 33 -> "STORAGE"
                 stage.images || stage.video -> "READ_MEDIA_VISUAL"

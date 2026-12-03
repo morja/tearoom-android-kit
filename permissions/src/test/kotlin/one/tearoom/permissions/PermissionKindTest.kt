@@ -121,4 +121,14 @@ class PermissionKindTest {
         assertTrue(PermissionPolicy.usable(PermissionKind.ExactAlarm, emptySet(), 30))
         assertEquals(PermissionStatus.NOT_NEEDED, PermissionPolicy.status(PermissionKind.ExactAlarm, emptySet(), emptySet(), false, 30))
     }
+
+    @Test fun `full-screen notifications are a settings-only kind from Android 14, nothing before`() {
+        assertTrue(PermissionKind.FullScreenIntent.settingsOnly)
+        assertEquals(emptyList<String>(), PermissionKind.FullScreenIntent.permissions(33))
+        assertEquals(listOf("one.tearoom.permissions.access.FULL_SCREEN_INTENT"), PermissionKind.FullScreenIntent.permissions(34))
+        assertEquals(PermissionKind.FullScreenIntent.permissions(34), PermissionKind.FullScreenIntent.permissions(36))
+        // Before Android 14 the manifest permission grants it at install: usable without asking.
+        assertTrue(PermissionPolicy.usable(PermissionKind.FullScreenIntent, emptySet(), 33))
+        assertEquals(PermissionStatus.NOT_NEEDED, PermissionPolicy.status(PermissionKind.FullScreenIntent, emptySet(), emptySet(), false, 33))
+    }
 }

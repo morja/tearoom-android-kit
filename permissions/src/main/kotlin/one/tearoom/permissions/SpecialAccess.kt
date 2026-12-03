@@ -19,6 +19,7 @@ internal object SpecialAccess {
     fun isOn(context: Context, stage: PermissionKind): Boolean = when (stage) {
         is PermissionKind.NotificationListener -> listenerOn(context, component(context, stage))
         PermissionKind.ExactAlarm -> exactAlarmOn(context)
+        PermissionKind.FullScreenIntent -> fullScreenOn(context)
         else -> false
     }
 
@@ -37,6 +38,23 @@ internal object SpecialAccess {
     private fun exactAlarmOn(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
         return runCatching { context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms() }.getOrDefault(false)
+    }
+
+    /**
+     * The app's page for full-screen notifications (Android 14 and later). Below 14 there is no such
+     * access; the flow never opens a page for it then, and App info stands in.
+     */
+    fun fullScreenIntent(context: Context): Intent =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.fromParts("package", context.packageName, null))
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+        }
+
+    /** Android 14 and later ask NotificationManager; before that the manifest permission grants it at install. */
+    private fun fullScreenOn(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return true
+        return runCatching { context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent() }.getOrDefault(false)
     }
 
     /**

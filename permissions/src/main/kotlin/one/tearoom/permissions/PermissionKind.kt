@@ -163,12 +163,33 @@ sealed class PermissionKind {
         override val settingsOnly: Boolean get() = true
     }
 
+    /**
+     * Showing a full-screen notification over the lock screen, such as a ringing alarm or an incoming
+     * call (`Notification.Builder.setFullScreenIntent`). A special app access ([settingsOnly]) from
+     * Android 14; before that the manifest permission `USE_FULL_SCREEN_INTENT` grants it at install and
+     * nothing is asked. Google Play grants it at install only to apps it has approved as an alarm clock or
+     * a phone app, and the user may turn it off at any time; without it Android shows the notification
+     * only as a banner and the screen stays dark. The flow shows the reason, opens the app's page for
+     * full-screen notifications and reads the access again on every resume. Only on or off, never refused
+     * or blocked (ADR-0013).
+     *
+     * The app declares `<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />` in its
+     * manifest and its use in the Play Console.
+     */
+    data object FullScreenIntent : PermissionKind() {
+        override fun permissions(sdk: Int) = if (sdk >= 34) listOf(FULL_SCREEN_INTENT) else emptyList()
+        override val settingsOnly: Boolean get() = true
+    }
+
     internal companion object {
         /** The kit's key for the notification-listener access in granted sets; no manifest permission has this name. */
         const val NOTIFICATION_LISTENER = "one.tearoom.permissions.access.NOTIFICATION_LISTENER"
 
         /** The kit's key for the exact-alarm access in granted sets; not the manifest permission, which Android grants through the page. */
         const val EXACT_ALARM = "one.tearoom.permissions.access.EXACT_ALARM"
+
+        /** The kit's key for the full-screen access in granted sets; not the manifest permission, which Android grants through the page. */
+        const val FULL_SCREEN_INTENT = "one.tearoom.permissions.access.FULL_SCREEN_INTENT"
 
         const val COARSE = Manifest.permission.ACCESS_COARSE_LOCATION
         const val FINE = Manifest.permission.ACCESS_FINE_LOCATION

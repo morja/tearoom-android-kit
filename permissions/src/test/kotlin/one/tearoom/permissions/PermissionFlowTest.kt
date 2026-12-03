@@ -657,6 +657,29 @@ class PermissionFlowTest {
         assertEquals(PermissionStatus.NOT_ASKED, flow.state.value.status)
     }
 
+    @Test fun `full-screen notifications, the reason, then their page, granted on the way back, revoked later reads not asked`() {
+        val flow = flow(AppPermission(PermissionKind.FullScreenIntent, texts))
+        assertEquals(PermissionStatus.NOT_ASKED, flow.state.value.status)
+
+        flow.start()
+        assertEquals(PermissionAsk.REASON, flow.state.value.ask)
+        flow.proceed()
+        assertNull(device.launched)
+        assertEquals(PermissionKind.FullScreenIntent, device.settingsOpenedFor)
+
+        flow.paused()
+        device.access += PermissionKind.FullScreenIntent
+        flow.refresh()
+        assertEquals(PermissionStatus.GRANTED, flow.state.value.status)
+        assertTrue(results.single().usable)
+
+        device.access.clear()
+        flow.paused()
+        flow.refresh()
+        assertEquals(PermissionStatus.NOT_ASKED, flow.state.value.status)
+        assertFalse(device.marked(PermissionKind.FullScreenIntent))
+    }
+
     @Test fun `before Android 12 exact alarms need nothing, no page opens`() {
         device.sdk = 30
         val flow = flow(alarm)

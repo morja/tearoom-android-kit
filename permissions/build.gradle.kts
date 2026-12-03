@@ -7,7 +7,7 @@ plugins {
 // (ADR-0007, ADR-0008), headless: the surface
 // is the app's or the kit's :permissions-ui.
 group = "one.tearoom"
-version = "1.2.0"
+version = "1.3.0"
 
 android {
     namespace = "one.tearoom.permissions"

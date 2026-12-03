@@ -38,7 +38,7 @@ and in the app module:
 ```kotlin
 implementation("one.tearoom:unlock:1.1.1")
 implementation("one.tearoom:unlock-ui:1.1.1") // the default purchase sheet; apps with their own surface skip it
-implementation("one.tearoom:permissions:1.2.0")
+implementation("one.tearoom:permissions:1.3.0")
 implementation("one.tearoom:permissions-ui:1.0.0") // the default permission sheet and hint; the same rule
 implementation("one.tearoom:review:1.0.0") // the rating prompt and the listing for the settings row
 implementation("one.tearoom:looks:1.1.0") // optional: the six looks from one hue, for apps with a look setting
@@ -167,7 +167,7 @@ private val location = DeviceLocation.request(this) { if (it.usable) startRecord
   `BackgroundLocation(precision)` with `first` as its foreground step, `Notifications`,
   `Media(images, video, audio)`, `NearbyDevices(scan, connect, wifi)`, `Camera`, `Microphone`,
   `PhysicalActivity`, and the special app accesses `NotificationListener(service)` (since 1.1.0,
-  ADR-0007) and `ExactAlarm` (since 1.2.0, ADR-0008). The kind holds the Android version branches; the app never checks `Build.VERSION` for
+  ADR-0007), `ExactAlarm` (since 1.2.0, ADR-0008) and `FullScreenIntent` (since 1.3.0, ADR-0013). The kind holds the Android version branches; the app never checks `Build.VERSION` for
   a permission.
 - Notification access (`NotificationListener(MyListener::class.java.name)`) has no dialog: the reason,
   then the notification-access page of the app's listener, then the access read again on resume. Its
@@ -181,6 +181,11 @@ private val location = DeviceLocation.request(this) { if (it.usable) startRecord
   `SCHEDULE_EXACT_ALARM` in its manifest (Android 14 no longer grants it to new installs) and schedules
   its alarms again on `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`, since a revoke cancels
   them. `USE_EXACT_ALARM` is not covered.
+- Full-screen notifications (`FullScreenIntent`, for an alarm or call screen over the lock screen) the
+  same way from Android 14: the reason, then the app's full-screen page (App info where a system lacks
+  it), then `canUseFullScreenIntent()` read again on resume; `GRANTED` or `NOT_ASKED`. Below Android 14
+  it is `NOT_NEEDED`. Google Play pre-grants it only to approved alarm and phone apps, and the user may
+  turn it off; the app declares `USE_FULL_SCREEN_INTENT` in its manifest and in the Play Console.
 - `start()` on the tap that starts the feature: usable, and `onResult` runs at once; otherwise the
   app's reason (`PermissionAsk.REASON`, or straight to the dialog with `Explain.SCREEN` where the
   screen says why), the system dialog, or the settings path (`PermissionAsk.SETTINGS`) once Android
@@ -390,6 +395,9 @@ Since 13 November 2026 LSX Switch asks for notification access through `permissi
 reference app for that kind (ADR-0007); it is also the reference app for exact alarms (`permissions`
 1.2.0, ADR-0008).
 
+Since 3 December 2026 Mellowbell asks for full-screen notifications through `permissions` 1.3.0, so its
+alarm screen shows over the lock screen, and is the reference app for that kind (ADR-0013).
+
 Since 28 November 2026 Mellowbell draws its two widgets with `widgets` (ADR-0011), its sheet the same
 picture for picture as before; Paperboat and Weatherfold keep their own widget code until they move.
 
@@ -399,6 +407,7 @@ picture for picture as before; Paperboat and Weatherfold keep their own widget c
 
 `permissions` versions:
 
+- 1.3.0 (3 December 2026): `PermissionKind.FullScreenIntent`, full-screen notifications (ADR-0013).
 - 1.2.0 (13 November 2026): `PermissionKind.ExactAlarm`, the exact-alarm access (ADR-0008).
 - 1.1.0 (13 November 2026): `PermissionKind.NotificationListener`, notification access (ADR-0007).
 

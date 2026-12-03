@@ -297,6 +297,44 @@ class ActivityPlatformTest {
         assertEquals("", PermissionSettings.option(app, PermissionKind.ExactAlarm))
     }
 
+    @Test
+    @Config(sdk = [34])
+    fun `full-screen notifications open the app's full-screen page, no dialog`() {
+        shadowOf(app).denyPermissions(android.Manifest.permission.USE_FULL_SCREEN_INTENT)
+        val flow = flow(AppPermission(PermissionKind.FullScreenIntent, texts, explain = Explain.SCREEN))
+        flow.start()
+        assertNull(registry.launched)
+        val intent = shadowOf(activity).nextStartedActivity
+        assertEquals(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, intent.action)
+        assertEquals("package:${app.packageName}", intent.dataString)
+    }
+
+    @Test
+    @Config(sdk = [34])
+    fun `full-screen notifications off read as not asked, from NotificationManager`() {
+        // Robolectric does not model the access (canUseFullScreenIntent stays false); the way back to
+        // granted runs on the fake device in PermissionFlowTest.
+        val flow = flow(AppPermission(PermissionKind.FullScreenIntent, texts, explain = Explain.SCREEN))
+        assertEquals(PermissionStatus.NOT_ASKED, flow.state.value.status)
+        assertFalse(AppPermission(PermissionKind.FullScreenIntent, texts).isUsable(app))
+        assertFalse(SpecialAccess.isOn(app, PermissionKind.FullScreenIntent))
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun `before Android 14 full-screen notifications are on and nothing opens`() {
+        val flow = flow(AppPermission(PermissionKind.FullScreenIntent, texts))
+        assertEquals(PermissionStatus.NOT_NEEDED, flow.state.value.status)
+        assertTrue(SpecialAccess.isOn(app, PermissionKind.FullScreenIntent))
+        flow.start()
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertTrue(results.single().usable)
+    }
+
+    @Test fun `full-screen notifications name no option`() {
+        assertEquals("", PermissionSettings.option(app, PermissionKind.FullScreenIntent))
+    }
+
     /** Records what the flow launches and hands back the test's answer. */
     class TestRegistry : ActivityResultRegistry() {
         var launched: List<String>? = null

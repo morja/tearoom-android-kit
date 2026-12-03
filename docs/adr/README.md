@@ -14,3 +14,4 @@
 | [0010](0010-dusk-look.md) | Dusk, a sixth look that stays dark and dim | accepted |
 | [0011](0011-widget-look-and-sheet.md) | The widget look, sizes, painting and sheet rules, as an optional module | accepted |
 | [0012](0012-swift-looks.md) | The looks in Swift, as a package next to the vectors | accepted |
+| [0013](0013-full-screen-intent-access.md) | Special app access in the permission flow: full-screen notifications | accepted |
